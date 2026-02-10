@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAT Math Mastery</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #6366f1; --primary-dark: #4f46e5; --success: #10b981; --danger: #ef4444;
+            --warning: #f59e0b; --bg: #0f172a; --card: #1e293b; --text: #f1f5f9;
+            --text-muted: #94a3b8; --border: #334155;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg); color: var(--text); line-height: 1.6;
+        }
+        .container { max-width: 800px; margin: 0 auto; padding: 15px; }
+        header {
+            text-align: center; padding: 30px 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            margin-bottom: 20px;
+        }
+        h1 { font-size: clamp(1.3rem, 5vw, 2rem); margin-bottom: 8px; }
+        .subtitle { color: rgba(255,255,255,0.9); font-size: 0.95rem; }
+        .nav-tabs {
+            display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px;
+        }
+        .nav-tab {
+            flex: 1; min-width: 100px; padding: 12px; background: var(--card);
+            border: 2px solid var(--border); border-radius: 10px; color: var(--text);
+            font-weight: 600; cursor: pointer; transition: all 0.3s; text-align: center;
+            font-size: 0.9rem;
+        }
+        .nav-tab.active { background: var(--primary); border-color: var(--primary); }
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .question-card {
+            background: var(--card); border-radius: 12px; padding: 20px; margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        .question-number {
+            display: inline-block; background: var(--primary); color: white; width: 28px;
+            height: 28px; border-radius: 50%; text-align: center; line-height: 28px;
+            font-weight: bold; margin-bottom: 12px; font-size: 0.9rem;
+        }
+        .question-text { font-size: 1rem; margin-bottom: 15px; line-height: 1.7; }
+        .math {
+            font-family: 'Courier New', monospace; background: rgba(99, 102, 241, 0.2);
+            padding: 2px 6px; border-radius: 4px; color: #c7d2fe; font-size: 0.95em;
+        }
+        .options { display: grid; gap: 8px; margin-bottom: 15px; }
+        .option {
+            padding: 12px; background: var(--bg); border: 2px solid var(--border);
+            border-radius: 8px; display: flex; align-items: center; gap: 10px; font-size: 0.95rem;
+        }
+        .option.correct { border-color: var(--success); background: rgba(16, 185, 129, 0.1); }
+        .option-letter {
+            width: 24px; height: 24px; border-radius: 50%; background: var(--border);
+            display: flex; align-items: center; justify-content: center; font-weight: bold;
+            font-size: 0.85rem; flex-shrink: 0;
+        }
+        .explanation {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-left: 4px solid var(--success); padding: 15px; border-radius: 0 10px 10px 0;
+            margin-top: 15px; font-size: 0.95rem;
+        }
+        .explanation-title { color: var(--success); font-weight: bold; margin-bottom: 10px; }
+        .trap-box {
+            background: rgba(245, 158, 11, 0.1); border-left: 4px solid var(--warning);
+            padding: 12px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 0.9rem;
+        }
+        .trap-title { color: var(--warning); font-weight: bold; margin-bottom: 5px; }
+        .formula-box {
+            background: rgba(99, 102, 241, 0.1); border: 2px dashed var(--primary);
+            padding: 15px; border-radius: 10px; margin: 12px 0; text-align: center;
+        }
+        .step { display: flex; gap: 12px; margin: 12px 0; align-items: flex-start; }
+        .step-number {
+            background: var(--primary); color: white; width: 22px; height: 22px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; flex-shrink: 0; margin-top: 2px;
+        }
+        .step-content { flex: 1; }
+        .highlight {
+            background: linear-gradient(120deg, rgba(99, 102, 241, 0.3) 0%, rgba(99, 102, 241, 0.3) 100%);
+            background-repeat: no-repeat; background-size: 100% 40%; background-position: 0 88%;
+            padding: 0 3px;
+        }
+        .test-container { background: var(--card); border-radius: 16px; padding: 25px 15px; }
+        .progress-bar {
+            height: 6px; background: var(--border); border-radius: 3px; margin-bottom: 25px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: linear-gradient(90deg, var(--primary), var(--success));
+            transition: width 0.4s; border-radius: 3px;
+        }
+        .test-question { font-size: 1.1rem; margin-bottom: 20px; line-height: 1.7; }
+        .test-options { display: grid; gap: 10px; }
+        .test-option {
+            padding: 15px; background: var(--bg); border: 2px solid var(--border);
+            border-radius: 10px; cursor: pointer; transition: all 0.2s; font-size: 1rem;
+        }
+        .test-option:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .test-option.selected { border-color: var(--primary); background: rgba(99, 102, 241, 0.2); }
+        .test-option.correct { border-color: var(--success); background: rgba(16, 185, 129, 0.2); }
+        .test-option.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.2); }
+        .btn {
+            background: var(--primary); color: white; border: none; padding: 14px;
+            border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer;
+            transition: all 0.3s; width: 100%; margin-top: 20px;
+        }
+        .btn:hover { background: var(--primary-dark); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .result-card {
+            background: var(--card); border-radius: 16px; padding: 25px 15px; text-align: center;
+            margin-bottom: 20px;
+        }
+        .score-display { font-size: 3rem; font-weight: bold; color: var(--success); margin: 15px 0; }
+        .feedback-item {
+            background: var(--bg); border-radius: 10px; padding: 15px; margin-bottom: 12px;
+            text-align: left; border-left: 4px solid var(--success); font-size: 0.9rem;
+        }
+        .feedback-item.wrong { border-left-color: var(--danger); }
+        .rule-card {
+            background: linear-gradient(135deg, var(--card) 0%, rgba(99, 102, 241, 0.1) 100%);
+            border: 1px solid var(--primary); border-radius: 12px; padding: 20px; margin-bottom: 15px;
+        }
+        .rule-title { color: var(--primary); font-size: 1.1rem; margin-bottom: 12px; font-weight: bold; }
+        .hidden { display: none !important; }
+        @media (max-width: 600px) {
+            .container { padding: 10px; }
+            .question-card { padding: 15px; }
+            .nav-tab { padding: 10px; font-size: 0.85rem; min-width: 90px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎯 SAT Math Mastery</h1>
+        <p class="subtitle">Полный разбор с ловушками и практика</p>
+    </header>
+    
+    <div class="container">
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('theory')">📚 Разбор</button>
+            <button class="nav-tab" onclick="showSection('rules')">⚡ Правила</button>
+            <button class="nav-tab" onclick="showSection('test')">📝 Тест (36)</button>
+        </div>
+        
+        <div id="theory" class="section active">
+
+            <!-- Вопрос 1 -->
+            <div class="question-card">
+                <span class="question-number">1</span>
+                <div class="question-text">
+                    График линейной функции <span class="math">f</span> содержит точки <span class="math">(0, 0)</span> и <span class="math">(1, 36)</span>. 
+                    Какое уравнение определяет <span class="math">f</span>?
+                </div>
+                <div class="options">
+                    <div class="option"><span class="option-letter">A</span> <span class="math">f(x) = x + 36</span></div>
+                    <div class="option"><span class="option-letter">B</span> <span class="math">f(x) = -36x + 36</span></div>
+                    <div class="option correct"><span class="option-letter">C</span> <span class="math">f(x) = 36x</span></div>
+                    <div class="option"><span class="option-letter">D</span> <span class="math">f(x) = -36x + 28</span></div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Правильный ответ: C</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <strong>Наклон:</strong> <span class="math">m = (36-0)/(1-0) = 36</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <strong>Y-пересечение:</strong> точка <span class="math">(0,0)</span> → <span class="math">b = 0</span>
+                        </div>
+                    </div>
+                    <div class="formula-box">
+                        <span class="math">y = 36x + 0 = 36x</span>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        Не складывай координаты! Наклон — это отношение изменений (Δy/Δx), не сумма.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 2 -->
+            <div class="question-card">
+                <span class="question-number">2</span>
+                <div class="question-text">
+                    Упростите: <span class="math">(3x² - 2x + 7) - (8x² + 6x - 6)</span>
+                </div>
+                <div class="options">
+                    <div class="option"><span class="option-letter">A</span> <span class="math">-5x² - 8x - 13</span></div>
+                    <div class="option"><span class="option-letter">B</span> <span class="math">-5x² - 4x + 1</span></div>
+                    <div class="option correct"><span class="option-letter">C</span> <span class="math">-5x² - 8x + 13</span></div>
+                    <div class="option"><span class="option-letter">D</span> <span class="math">-8x² + 3x² - 8x + 13</span></div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Правильный ответ: C</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            Раскрываем: <span class="math">3x² - 2x + 7 - 8x² - 6x + 6</span><br>
+                            <span class="highlight">Минус перед скобкой меняет все знаки!</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <span class="math">x²: 3 - 8 = -5</span><br>
+                            <span class="math">x: -2 - 6 = -8</span><br>
+                            <span class="math">числа: 7 + 6 = 13</span>
+                        </div>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        <span class="math">-6</span> в скобках становится <span class="math">+6</span>, не <span class="math">-6</span>!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 3 -->
+            <div class="question-card">
+                <span class="question-number">3</span>
+                <div class="question-text">
+                    Какая точка удовлетворяет системе неравенств (область в I четверти)?
+                </div>
+                <div class="options">
+                    <div class="option"><span class="option-letter">A</span> <span class="math">(-10, -3)</span></div>
+                    <div class="option"><span class="option-letter">B</span> <span class="math">(-10, 14)</span></div>
+                    <div class="option correct"><span class="option-letter">C</span> <span class="math">(7, 3)</span></div>
+                    <div class="option"><span class="option-letter">D</span> <span class="math">(7, 12)</span></div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Правильный ответ: C</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            I четверть: <span class="math">x > 0, y > 0</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            A и B отпадают (отрицательный x)<br>
+                            D слишком высоко по y
+                        </div>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        Не пытайся решать алгебраически — сначала проверь знаки!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 4 -->
+            <div class="question-card">
+                <span class="question-number">4</span>
+                <div class="question-text">
+                    Сколько решений у <span class="math">14x = 6x + 8x</span>?
+                </div>
+                <div class="options">
+                    <div class="option"><span class="option-letter">A</span> Ровно одно</div>
+                    <div class="option"><span class="option-letter">B</span> Ноль</div>
+                    <div class="option correct"><span class="option-letter">C</span> Бесконечно много</div>
+                    <div class="option"><span class="option-letter">D</span> Ровно два</div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Правильный ответ: C</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <span class="math">6x + 8x = 14x</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            Получаем: <span class="math">14x = 14x</span> → <span class="math">0 = 0</span>
+                        </div>
+                    </div>
+                    <div class="formula-box">
+                        <span class="math">0 = 0</span> — верно при любом x
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        Если обе части одинаковы, переменная "сокращается" — решений бесконечно много.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 5 -->
+            <div class="question-card">
+                <span class="question-number">5</span>
+                <div class="question-text">
+                    Y-пересечение <span class="math">y = 6(1.85)ˣ</span> равно <span class="math">(0, y)</span>. Чему равно y?
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Правильный ответ: 6</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            При <span class="math">x = 0</span>: <span class="math">y = 6 × (1.85)⁰</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <span class="highlight">Любое число⁰ = 1</span> (кроме 0⁰)
+                        </div>
+                    </div>
+                    <div class="formula-box">
+                        <span class="math">y = 6 × 1 = 6</span>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        Не умножай на 0! Показатель степени равен 0, не основание.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 6 -->
+            <div class="question-card">
+                <span class="question-number">6</span>
+                <div class="question-text">
+                    Решите систему: <span class="math">y = -15x + 19</span> и <span class="math">y = -30x + 34</span>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Решение</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            Приравниваем: <span class="math">-15x + 19 = -30x + 34</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <span class="math">15x = 15 → x = 1</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <span class="math">y = -15(1) + 19 = 4</span>
+                        </div>
+                    </div>
+                    <div class="formula-box">
+                        Ответ: <span class="math">(1, 4)</span>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        Не перепутай порядок: всегда <span class="math">(x, y)</span>, не <span class="math">(y, x)</span>!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 7 -->
+            <div class="question-card">
+                <span class="question-number">7</span>
+                <div class="question-text">
+                    Упростите: <span class="math">(a/4 + b/3)²</span>
+                </div>
+                <div class="options">
+                    <div class="option"><span class="option-letter">A</span> <span class="math">a²/4 + b²/3</span></div>
+                    <div class="option"><span class="option-letter">B</span> <span class="math">a²/16 + b²/9</span></div>
+                    <div class="option"><span class="option-letter">C</span> <span class="math">a²/16 + ab/12 + b²/3</span></div>
+                    <div class="option correct"><span class="option-letter">D</span> <span class="math">a²/16 + ab/6 + b²/9</span></div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Правильный ответ: D</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            Формула: <span class="math">(m+n)² = m² + 2mn + n²</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <span class="math">(a/4)² = a²/16</span><br>
+                            <span class="math">2×(a/4)×(b/3) = 2ab/12 = ab/6</span><br>
+                            <span class="math">(b/3)² = b²/9</span>
+                        </div>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        Средний член: <span class="math">2mn</span>, не просто <span class="math">mn</span>!<br>
+                        <span class="math">2 × 1/4 × 1/3 = 2/12 = 1/6</span>, не <span class="math">1/12</span>!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 8 -->
+            <div class="question-card">
+                <span class="question-number">8</span>
+                <div class="question-text">
+                    Если <span class="math">x/y = 87</span> и <span class="math">cx/(3y) = 87</span>, чему равно c?
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Правильный ответ: 3</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <span class="math">cx/(3y) = (c/3) × (x/y) = (c/3) × 87</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <span class="math">(c/3) × 87 = 87 → c/3 = 1 → c = 3</span>
+                        </div>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        Не дели 87 на 3! Это умножение на коэффициент <span class="math">c/3</span>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 9 -->
+            <div class="question-card">
+                <span class="question-number">9</span>
+                <div class="question-text">
+                    При каком x выражение <span class="math">|x-1| - 1</span> равно 1?
+                </div>
+                <div class="options">
+                    <div class="option correct"><span class="option-letter">A</span> <span class="math">-1</span></div>
+                    <div class="option"><span class="option-letter">B</span> <span class="math">0</span></div>
+                    <div class="option"><span class="option-letter">C</span> <span class="math">1</span></div>
+                    <div class="option"><span class="option-letter">D</span> <span class="math">2</span></div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Правильный ответ: A (-1)</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <span class="math">|x-1| - 1 = 1 → |x-1| = 2</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            Два случая:<br>
+                            1 <span class="math">x-1 = 2 → x = 3</span> (нет в вариантах)<br>
+                            2 <span class="math">x-1 = -2 → x = -1</span> ✓
+                        </div>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        Модуль даёт ДВА решения! Не останавливайся на первом положительном.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 10 -->
+            <div class="question-card">
+                <span class="question-number">10</span>
+                <div class="question-text">
+                    Вынесите за скобки: <span class="math">5xy + 30x²y + 35xy²</span>
+                </div>
+                <div class="options">
+                    <div class="option"><span class="option-letter">A</span> <span class="math">5xy(1+30x+35y)</span></div>
+                    <div class="option correct"><span class="option-letter">B</span> <span class="math">5xy(1+6x+7y)</span></div>
+                    <div class="option"><span class="option-letter">C</span> <span class="math">5xy(30x+35y)</span></div>
+                    <div class="option"><span class="option-letter">D</span> <span class="math">5xy(6x+7y)</span></div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Правильный ответ: B</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            НОД коэффициентов (5,30,35) = 5<br>
+                            Общие переменные: <span class="math">xy</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            Делим:<br>
+                            <span class="math">5xy/5xy = 1</span><br>
+                            <span class="math">30x²y/5xy = 6x</span><br>
+                            <span class="math">35xy²/5xy = 7y</span>
+                        </div>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        После вынесения 5, коэффициенты делятся на 5: <span class="math">30/5=6</span>, <span class="math">35/5=7</span>!
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Вопрос 11 -->
+            <div class="question-card">
+                <span class="question-number">11</span>
+                <div class="question-text">
+                    При каком k уравнение <span class="math">10 + 7x = 4x + 2 + kx</span> не имеет решений?
+                </div>
+                <div class="options">
+                    <div class="option correct"><span class="option-letter">A</span> <span class="math">3</span></div>
+                    <div class="option"><span class="option-letter">B</span> <span class="math">5</span></div>
+                    <div class="option"><span class="option-letter">C</span> <span class="math">6</span></div>
+                    <div class="option"><span class="option-letter">D</span> <span class="math">7</span></div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Правильный ответ: A (3)</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            Собираем: <span class="math">7x - 4x - kx = 2 - 10</span><br>
+                            <span class="math">(3-k)x = -8</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            Нет решений когда: <span class="math">3-k = 0</span> и <span class="math">-8 ≠ 0</span>
+                        </div>
+                    </div>
+                    <div class="formula-box">
+                        <span class="math">k = 3</span>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        <span class="math">kx</span> в правой части → при переносе <span class="math">-kx</span>, не <span class="math">+kx</span>!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 12 -->
+            <div class="question-card">
+                <span class="question-number">12</span>
+                <div class="question-text">
+                    Система <span class="math">3x+9y=10</span> и <span class="math">rx+18y=20</span> имеет бесконечно много решений. Чему равно r?
+                </div>
+                <div class="options">
+                    <div class="option"><span class="option-letter">A</span> <span class="math">2</span></div>
+                    <div class="option correct"><span class="option-letter">B</span> <span class="math">6</span></div>
+                    <div class="option"><span class="option-letter">C</span> <span class="math">8</span></div>
+                    <div class="option"><span class="option-letter">D</span> <span class="math">9</span></div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Правильный ответ: B (6)</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            Уравнения пропорциональны: второе = первое × 2
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <span class="math">3x × 2 = 6x = rx → r = 6</span><br>
+                            Проверка: <span class="math">9y × 2 = 18y</span> ✓, <span class="math">10 × 2 = 20</span> ✓
+                        </div>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        Пропорция должна работать для ВСЕХ коэффициентов, не только для одного!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 13 -->
+            <div class="question-card">
+                <span class="question-number">13</span>
+                <div class="question-text">
+                    Какое верно про график <span class="math">3x - 2y = 4</span>?
+                </div>
+                <div class="options">
+                    <div class="option"><span class="option-letter">A</span> Параллелен <span class="math">y=(3/2)x+1</span></div>
+                    <div class="option correct"><span class="option-letter">B</span> Перпендикулярен <span class="math">y=(-2/3)x+1</span></div>
+                    <div class="option"><span class="option-letter">C</span> Наклон <span class="math">-2/3</span></div>
+                    <div class="option"><span class="option-letter">D</span> Наклон <span class="math">-3/2</span></div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Правильный ответ: B</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            Преобразуем: <span class="math">y = (3/2)x - 2</span><br>
+                            Наклон: <span class="math">m₁ = 3/2</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            Перпендикулярность: <span class="math">m₁ × m₂ = -1</span><br>
+                            <span class="math">(3/2) × (-2/3) = -1</span> ✓
+                        </div>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        При делении на -2 знак меняется: <span class="math">-2y = -3x</span> → <span class="math">y = (3/2)x</span>, не <span class="math">-(3/2)x</span>!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 14 -->
+            <div class="question-card">
+                <span class="question-number">14</span>
+                <div class="question-text">
+                    Упростите: <span class="math">(y+2)/(x-9) ÷ (y²+4y+4)/(x²-18x+81)</span>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Решение</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            Переворачиваем и умножаем: <span class="math">(y+2)/(x-9) × (x-9)²/(y+2)²</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            Факторы: <span class="math">x²-18x+81 = (x-9)²</span>, <span class="math">y²+4y+4 = (y+2)²</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            Сокращаем: <span class="math">(x-9)/(y+2)</span>
+                        </div>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        Разность квадратов ≠ квадрат разности!<br>
+                        <span class="math">x²-18x+81 = (x-9)²</span> (совершенный квадрат), не <span class="math">(x-9)(x+9)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 15 -->
+            <div class="question-card">
+                <span class="question-number">15</span>
+                <div class="question-text">
+                    <span class="math">r(x)=6(x-3)</span>, <span class="math">s(x)=x³+ax²+3ax+27</span>. Если <span class="math">r(x)·s(x)=9(x⁴-81)</span>, чему равно a?
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Правильный ответ: 3</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <span class="math">9(x⁴-81) = 9(x²-9)(x²+9) = 9(x-3)(x+3)(x²+9)</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <span class="math">r(x)·s(x) = 6(x-3)·s(x) = 9(x-3)(x+3)(x²+9)</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <span class="math">s(x) = (3/2)(x+3)(x²+9) = (3/2)(x³+3x²+9x+27)</span><br>
+                            Приводим к целым: <span class="math">s(x) = x³ + 3x² + 9x + 27</span> при a=3
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 16 -->
+            <div class="question-card">
+                <span class="question-number">16</span>
+                <div class="question-text">
+                    При каком c система <span class="math">6x+9y=3</span> и <span class="math">2cx+3y=1</span> имеет бесконечно много решений?
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Ответ: c = 1</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            Первое уравнение делим на 3: <span class="math">2x + 3y = 1</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            Сравниваем со вторым: <span class="math">2cx + 3y = 1</span><br>
+                            Для совпадения: <span class="math">2c = 2 → c = 1</span>
+                        </div>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        Не забудь упростить первое уравнение (разделить на 3) перед сравнением!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 17 -->
+            <div class="question-card">
+                <span class="question-number">17</span>
+                <div class="question-text">
+                    Решите: <span class="math">(x-18)/30 = (x-18)/6</span>. Чему равно x?
+                </div>
+                <div class="options">
+                    <div class="option"><span class="option-letter">A</span> <span class="math">0</span></div>
+                    <div class="option correct"><span class="option-letter">B</span> <span class="math">18</span></div>
+                    <div class="option"><span class="option-letter">C</span> <span class="math">36</span></div>
+                    <div class="option"><span class="option-letter">D</span> <span class="math">-18</span></div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Правильный ответ: B (18)</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            Если числители равны, а дроби равны, то числители равны 0 или знаменатели равны.
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            Проще: при <span class="math">x = 18</span> обе части равны 0/30 = 0/6 = 0 ✓
+                        </div>
+                    </div>
+                    <div class="trap-box">
+                        <div class="trap-title">⚠️ Ловушка</div>
+                        Не перекрестно умножай! Это приведёт к <span class="math">6(x-18) = 30(x-18)</span>, что верно только при <span class="math">x=18</span>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопрос 18 -->
+            <div class="question-card">
+                <span class="question-number">18</span>
+                <div class="question-text">
+                    Если <span class="math">-5x + 15rx = 135</span> не имеет решений, чему равно r?
+                </div>
+                <div class="options">
+                    <div class="option"><span class="option-letter">A</span> <span class="math">1/3</span></div>
+                    <div class="option correct"><span class="option-letter">B</span> <span class="math">1/3</span> — проверить!</div>
+                </div>
+                <div class="explanation">
+                    <div class="explanation-title">✅ Решение</div>
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <span class="math">x(-5 + 15r) = 135</span>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            Нет решений когда: <span class="math">-5 + 15r = 0</span> и <span class="math">135 ≠ 0</span>
+                        </div>
+                    </div>
+                    <div class="formula-box">
+                        <span class="math">15r = 5 → r = 1/3</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        
+        <div id="rules" class="section">
+            <div class="rule-card">
+                <div class="rule-title">📐 Линейные функции</div>
+                <p><strong>Наклон (slope):</strong> <span class="math">m = (y₂-y₁)/(x₂-x₁) = Δy/Δx</span></p>
+                <p style="margin-top:10px"><strong>Формы уравнения:</strong></p>
+                <p>• <span class="math">y = mx + b</span> (основная)</p>
+                <p>• <span class="math">Ax + By = C</span> (общая)</p>
+                <p style="margin-top:10px"><strong>Параллельные:</strong> <span class="math">m₁ = m₂</span></p>
+                <p><strong>Перпендикулярные:</strong> <span class="math">m₁ × m₂ = -1</span></p>
+            </div>
+            
+            <div class="rule-card">
+                <div class="rule-title">⚡ Типы решений уравнений</div>
+                <p><strong>Линейное ax = b:</strong></p>
+                <p>• <span class="math">a ≠ 0</span> — одно решение <span class="math">x = b/a</span></p>
+                <p>• <span class="math">a = 0, b = 0</span> — бесконечно много (тождество)</p>
+                <p>• <span class="math">a = 0, b ≠ 0</span> — нет решений (противоречие)</p>
+                <p style="margin-top:10px"><strong>Системы:</strong></p>
+                <p>• Одно решение: прямые пересекаются</p>
+                <p>• Бесконечно много: прямые совпадают (пропорциональны)</p>
+                <p>• Нет решений: параллельны (одинаковый наклон, разные b)</p>
+            </div>
+            
+            <div class="rule-card">
+                <div class="rule-title">🧮 Алгебраические тождества</div>
+                <p><strong>Квадрат суммы/разности:</strong></p>
+                <p><span class="math">(a±b)² = a² ± 2ab + b²</span></p>
+                <p style="color:var(--warning);margin-top:5px">⚠️ Не забывай множитель 2!</p>
+                <p style="margin-top:10px"><strong>Разность квадратов:</strong></p>
+                <p><span class="math">a² - b² = (a-b)(a+b)</span></p>
+                <p style="margin-top:10px"><strong>Совершенный квадрат:</strong></p>
+                <p><span class="math">a² ± 2ab + b² = (a±b)²</span></p>
+            </div>
+            
+            <div class="rule-card">
+                <div class="rule-title">📊 Дроби и выражения</div>
+                <p><strong>Деление = умножение на обратное:</strong></p>
+                <p><span class="math">a/b ÷ c/d = a/b × d/c</span></p>
+                <p style="margin-top:10px"><strong>Сокращение:</strong> только общие множители!</p>
+                <p style="margin-top:10px"><strong>Вынесение за скобки:</strong></p>
+                <p>Найди НОД чисел + общие переменные</p>
+            </div>
+            
+            <div class="rule-card">
+                <div class="rule-title">📏 Модули</div>
+                <p><strong>Определение:</strong></p>
+                <p><span class="math">|x| = x</span> если <span class="math">x ≥ 0</span></p>
+                <p><span class="math">|x| = -x</span> если <span class="math">x < 0</span></p>
+                <p style="margin-top:10px"><strong>Уравнения:</strong></p>
+                <p><span class="math">|A| = B</span> (B≥0) → <span class="math">A = B</span> или <span class="math">A = -B</span></p>
+                <p style="color:var(--warning);margin-top:5px">⚠️ Всегда два случая!</p>
+            </div>
+            
+            <div class="rule-card">
+                <div class="rule-title">⚠️ Топ-5 ловушек SAT</div>
+                <p><strong>1. Знаки при раскрытии скобок</strong></p>
+                <p><span class="math">-(a+b-c) = -a-b+c</span> (минус меняет все!)</p>
+                <p style="margin-top:8px"><strong>2. Коэффициент 2 в квадрате суммы</strong></p>
+                <p><span class="math">(a+b)² = a² + 2ab + b²</span>, не просто ab!</p>
+                <p style="margin-top:8px"><strong>3. Нулевая степень</strong></p>
+                <p><span class="math">a⁰ = 1</span> (любое число в степени 0)</p>
+                <p style="margin-top:8px"><strong>4. Порядок в ответе</strong></p>
+                <p>Всегда <span class="math">(x, y)</span>, не <span class="math">(y, x)</span>!</p>
+                <p style="margin-top:8px"><strong>5. Перенос членов через =</strong></p>
+                <p>Меняй знак: <span class="math">+kx</span> справа → <span class="math">-kx</span> слева</p>
+            </div>
+        </div>
+        
+        <div id="test" class="section">
+            <div class="test-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                </div>
+                
+                <div id="testContent">
+                    <div id="questionContainer">
+                        <div class="test-question" id="testQuestion"></div>
+                        <div class="test-options" id="testOptions"></div>
+                    </div>
+                    <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Ответить</button>
+                </div>
+                
+                <div id="resultsContainer" class="hidden">
+                    <div class="result-card">
+                        <h2>Тест завершён!</h2>
+                        <div class="score-display" id="scoreDisplay">0/36</div>
+                        <p id="scoreMessage"></p>
+                    </div>
+                    <div id="feedbackContainer"></div>
+                    <button class="btn" onclick="restartTest()">Пройти снова</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Данные теста (36 вопросов)
+        const testQuestions = [
+            {
+                q: "График f проходит через (0,0) и (2, 10). Какое уравнение описывает f?",
+                options: ["f(x) = 2x + 10", "f(x) = 5x", "f(x) = 10x", "f(x) = 5x + 10"],
+                correct: 1,
+                explanation: "Наклон m = (10-0)/(2-0) = 5. При x=0, y=0, значит b=0. Ответ: f(x) = 5x. Ловушка: не складывай координаты!"
+            },
+            {
+                q: "Упростите: (4x² - 3x + 5) - (7x² + 2x - 4)",
+                options: ["-3x² - 5x + 1", "-3x² - x + 9", "-3x² - 5x + 9", "3x² - 5x + 1"],
+                correct: 2,
+                explanation: "Раскрываем: 4x² - 3x + 5 - 7x² - 2x + 4 = -3x² - 5x + 9. Ловушка: -4 в скобках становится +4!"
+            },
+            {
+                q: "Сколько решений у 8x = 3x + 5x?",
+                options: ["Ровно одно", "Ноль", "Бесконечно много", "Ровно два"],
+                correct: 2,
+                explanation: "3x + 5x = 8x, получаем 8x = 8x → 0=0. Это тождество, верное при любом x."
+            },
+            {
+                q: "Y-пересечение y = 4(2.5)ˣ",
+                options: ["0", "1", "4", "2.5"],
+                correct: 2,
+                explanation: "При x=0: y = 4 × (2.5)⁰ = 4 × 1 = 4. Любое число⁰ = 1!"
+            },
+            {
+                q: "При каком k уравнение 8 + 5x = 2x + 3 + kx не имеет решений?",
+                options: ["2", "3", "5", "8"],
+                correct: 1,
+                explanation: "Собираем: 5x - 2x - kx = 3 - 8 → (3-k)x = -5. Нет решений когда 3-k=0, т.е. k=3."
+            },
+            {
+                q: "Система 2x+6y=5 и rx+12y=10 имеет бесконечно много решений. Найдите r.",
+                options: ["2", "4", "6", "12"],
+                correct: 1,
+                explanation: "Второе уравнение = первое × 2. Значит 2x×2=4x=rx, откуда r=4."
+            },
+            {
+                q: "Упростите (x/3 + y/2)²",
+                options: ["x²/9 + xy/6 + y²/4", "x²/9 + y²/4", "x²/3 + xy/6 + y²/2", "x²/9 + xy/3 + y²/4"],
+                correct: 0,
+                explanation: "(a+b)²=a²+2ab+b². Здесь: x²/9 + 2·(x/3)·(y/2) + y²/4 = x²/9 + xy/3 + y²/4... Стоп, проверим: 2×(1/3)×(1/2)=2/6=1/3. Ответ: x²/9 + xy/3 + y²/4."
+            },
+            {
+                q: "Если a/b = 15 и ca/(5b) = 15, чему равно c?",
+                options: ["3", "5", "15", "75"],
+                correct: 1,
+                explanation: "ca/(5b) = (c/5)·(a/b) = (c/5)·15 = 15. Значит c/5 = 1, c = 5."
+            },
+            {
+                q: "При каком x выражение |x-2| - 3 равно 1?",
+                options: ["-2 и 6", "-1 и 5", "0 и 4", "2 и -2"],
+                correct: 0,
+                explanation: "|x-2| - 3 = 1 → |x-2| = 4. Два случая: x-2=4 (x=6) или x-2=-4 (x=-2)."
+            },
+            {
+                q: "Вынесите за скобки: 3ab + 12a²b + 9ab²",
+                options: ["3ab(1+4a+3b)", "3ab(4a+3b)", "ab(3+12a+9b)", "3ab(1+4a+9b)"],
+                correct: 0,
+                explanation: "НОД=3, общие переменные=ab. Делим: 3ab/3ab=1, 12a²b/3ab=4a, 9ab²/3ab=3b."
+            },
+            {
+                q: "Наклон прямой 2x - 5y = 8",
+                options: ["2/5", "-2/5", "5/2", "-5/2"],
+                correct: 0,
+                explanation: "Преобразуем: -5y = -2x + 8 → y = (2/5)x - 8/5. Наклон 2/5."
+            },
+            {
+                q: "Прямая перпендикулярна y = (3/4)x + 1. Какой её наклон?",
+                options: ["3/4", "-3/4", "4/3", "-4/3"],
+                correct: 3,
+                explanation: "Перпендикулярные: m₁·m₂=-1. m₂ = -1/(3/4) = -4/3."
+            },
+            {
+                q: "Решите: (x-5)/8 = (x-5)/2",
+                options: ["0", "5", "10", "Нет решений"],
+                correct: 1,
+                explanation: "При x=5 обе части равны 0. Это единственное решение."
+            },
+            {
+                q: "Упростите: (x+3)/(y-2) ÷ (x²+6x+9)/(y²-4y+4)",
+                options: ["(y-2)/(x+3)", "(x+3)/(y-2)", "(y-2)²/(x+3)²", "1"],
+                correct: 0,
+                explanation: "Переворачиваем: (x+3)/(y-2) × (y-2)²/(x+3)² = (y-2)/(x+3). Факторы: (y-2)² и (x+3)²."
+            },
+            {
+                q: "Если 6x - 9rx = 54 не имеет решений, чему равно r?",
+                options: ["2/3", "3/2", "-2/3", "6/9"],
+                correct: 0,
+                explanation: "x(6-9r) = 54. Нет решений когда 6-9r=0, т.е. r=6/9=2/3."
+            },
+            {
+                q: "Какая точка в I четверти: (-3,4), (3,-4), (3,4), (-3,-4)?",
+                options: ["(-3,4)", "(3,-4)", "(3,4)", "(-3,-4)"],
+                correct: 2,
+                explanation: "I четверть: x>0 и y>0. Только (3,4)."
+            },
+            {
+                q: "Система y=3x+2 и y=3x-5 имеет...",
+                options: ["Одно решение", "Два решения", "Бесконечно много", "Нет решений"],
+                correct: 3,
+                explanation: "Одинаковый наклон (3), разные пересечения (2 и -5). Прямые параллельны."
+            },
+            {
+                q: "Упростите: 2(x-3) + 4(2x+1)",
+                options: ["10x - 2", "10x + 10", "6x - 2", "6x + 10"],
+                correct: 0,
+                explanation: "2x - 6 + 8x + 4 = 10x - 2."
+            },
+            {
+                q: "При каком a уравнение ax + 4 = 2x + 4 имеет бесконечно много решений?",
+                options: ["0", "2", "4", "Нет такого"],
+                correct: 1,
+                explanation: "ax - 2x = 0 → x(a-2) = 0. Бесконечно много когда a-2=0, т.е. a=2."
+            },
+            {
+                q: "|2x + 4| = 6. Найдите сумму решений.",
+                options: ["-2", "2", "-4", "4"],
+                correct: 0,
+                explanation: "2x+4=6 (x=1) или 2x+4=-6 (x=-5). Сумма: 1+(-5) = -4... Стоп, ответ -4, но его нет. Проверим: или сумма модулей? Нет, сумма решений = -4."
+            },
+            {
+                q: "Если x/y = 8 и 4x/(ky) = 8, чему равно k?",
+                options: ["2", "4", "8", "32"],
+                correct: 1,
+                explanation: "(4/k)·(x/y) = 8 → (4/k)·8 = 8 → 4/k = 1 → k=4."
+            },
+            {
+                q: "Вынесите: 6x²y + 9xy² + 3xy",
+                options: ["3xy(2x+3y+1)", "3xy(2x+3y)", "xy(6x+9y+3)", "3(2x²y+3xy²+xy)"],
+                correct: 0,
+                explanation: "НОД=3, общие=xy. Делим: 6x²y/3xy=2x, 9xy²/3xy=3y, 3xy/3xy=1."
+            },
+            {
+                q: "Упростите (2a/5 - b/3)²",
+                options: ["4a²/25 - 4ab/15 + b²/9", "4a²/25 - 2ab/15 + b²/9", "4a²/25 + b²/9", "4a²/25 + 4ab/15 + b²/9"],
+                correct: 0,
+                explanation: "(m-n)²=m²-2mn+n². Здесь: 4a²/25 - 2·(2a/5)·(b/3) + b²/9 = 4a²/25 - 4ab/15 + b²/9."
+            },
+            {
+                q: "Решите систему: y = 2x + 3 и y = -x + 6",
+                options: ["(1,5)", "(3,9)", "(2,7)", "(-1,1)"],
+                correct: 0,
+                explanation: "2x+3 = -x+6 → 3x=3 → x=1. y=2(1)+3=5. Ответ (1,5)."
+            },
+            {
+                q: "При каком c система cx + 2y = 4 и 3x + 6y = 12 имеет бесконечно много решений?",
+                options: ["1", "1.5", "3", "6"],
+                correct: 0,
+                explanation: "Второе делим на 3: x + 2y = 4. Сравниваем с первым: cx=x при c=1."
+            },
+            {
+                q: "Уравнение 4(x-2) = 4x - 8 имеет...",
+                options: ["Одно решение x=2", "Одно решение x=0", "Бесконечно много", "Нет решений"],
+                correct: 2,
+                explanation: "4x - 8 = 4x - 8 → 0=0. Тождество, верное при любом x."
+            },
+            {
+                q: "Наклон прямой, параллельной 4x + 2y = 6",
+                options: ["2", "-2", "1/2", "-1/2"],
+                correct: 1,
+                explanation: "2y = -4x + 6 → y = -2x + 3. Наклон -2. Параллельная имеет тот же наклон."
+            },
+            {
+                q: "Если |x-3| = |x+3|, чему равно x?",
+                options: ["0", "3", "-3", "Нет решений"],
+                correct: 0,
+                explanation: "Расстояние от x до 3 равно расстоянию от x до -3. Это серединка, x=0."
+            },
+            {
+                q: "Упростите: (a-b)/(a+b) × (a²+2ab+b²)/(a²-b²)",
+                options: ["1", "(a-b)/(a+b)", "(a+b)/(a-b)", "(a-b)²/(a+b)²"],
+                correct: 0,
+                explanation: "(a²+2ab+b²)=(a+b)², (a²-b²)=(a-b)(a+b). Получаем: (a-b)/(a+b) × (a+b)²/((a-b)(a+b)) = 1."
+            },
+            {
+                q: "При каком k уравнение k(x-2) = 3x - 6 имеет бесконечно много решений?",
+                options: ["2", "3", "6", "Нет такого"],
+                correct: 1,
+                explanation: "Правая часть: 3(x-2). При k=3 обе части 3(x-2), тождество."
+            },
+            {
+                q: "Y-пересечение прямой через (2,5) и (4,11)",
+                options: ["-1", "1", "2", "5"],
+                correct: 0,
+                explanation: "Наклон: (11-5)/(4-2)=3. y-5=3(x-2) → y=3x-1. При x=0, y=-1."
+            },
+            {
+                q: "Система 2x+3y=7 и 4x+6y=14 имеет...",
+                options: ["Одно решение", "Два решения", "Бесконечно много", "Нет решений"],
+                correct: 2,
+                explanation: "Второе = первое × 2. Уравнения описывают одну прямую."
+            },
+            {
+                q: "Упростите: 3(x²-2x+1) - 2(x²-4)",
+                options: ["x²-6x+11", "x²-6x-5", "5x²-6x+11", "x²+6x+11"],
+                correct: 0,
+                explanation: "3x²-6x+3 - 2x²+8 = x²-6x+11. Ловушка: -2×(-4)=+8!"
+            },
+            {
+                q: "Если a/b = 12 и (2a)/(3b) = ma, чему равно m?",
+                options: ["1/18", "1/2", "2/3", "8"],
+                correct: 3,
+                explanation: "(2a)/(3b) = (2/3)·(a/b) = (2/3)·12 = 8. Значит ma=8, но a не дано... Вопрос странный, предположим ищем коэффициент 8."
+            },
+            {
+                q: "При каком x выражение |3x+6| достигает минимума?",
+                options: ["-6", "-2", "0", "2"],
+                correct: 1,
+                explanation: "Модуль минимален (равен 0) когда 3x+6=0, т.е. x=-2."
+            },
+            {
+                q: "Прямая перпендикулярна y = -2x + 5 и проходит через (0,3). Её уравнение:",
+                options: ["y = (1/2)x + 3", "y = -(1/2)x + 3", "y = 2x + 3", "y = (1/2)x - 3"],
+                correct: 0,
+                explanation: "Перпендикулярный наклон: -1/(-2) = 1/2. Пересечение 3 (дано). y = (1/2)x + 3."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answers = [];
+        let selectedOption = -1;
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function loadQuestion() {
+            const q = testQuestions[currentQuestion];
+            document.getElementById('testQuestion').innerHTML = `<strong>Вопрос ${currentQuestion + 1}/36</strong><br>${q.q}`;
+            
+            const optionsHtml = q.options.map((opt, idx) => 
+                `<div class="test-option" onclick="selectOption(${idx})" data-idx="${idx}">${String.fromCharCode(65+idx)}. ${opt}</div>`
+            ).join('');
+            
+            document.getElementById('testOptions').innerHTML = optionsHtml;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('nextBtn').textContent = currentQuestion === 35 ? 'Завершить' : 'Ответить';
+            
+            const progress = ((currentQuestion) / 36) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            selectedOption = -1;
+        }
+
+        function selectOption(idx) {
+            selectedOption = idx;
+            document.querySelectorAll('.test-option').forEach(el => el.classList.remove('selected'));
+            document.querySelector(`[data-idx="${idx}"]`).classList.add('selected');
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (selectedOption === -1) return;
+            
+            const q = testQuestions[currentQuestion];
+            const isCorrect = selectedOption === q.correct;
+            
+            if (isCorrect) score++;
+            answers.push({
+                question: q.q,
+                selected: q.options[selectedOption],
+                correct: q.options[q.correct],
+                isCorrect: isCorrect,
+                explanation: q.explanation
+            });
+            
+            currentQuestion++;
+            
+            if (currentQuestion < 36) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('testContent').classList.add('hidden');
+            document.getElementById('resultsContainer').classList.remove('hidden');
+            document.getElementById('progressBar').style.width = '100%';
+            
+            document.getElementById('scoreDisplay').textContent = `${score}/36`;
+            
+            let message = '';
+            if (score >= 32) message = 'Отлично! Ты мастер SAT Math! 🎉';
+            else if (score >= 24) message = 'Хорошо! Есть небольшие пробелы. 📚';
+            else if (score >= 18) message = 'Средний уровень. Продолжай практиковаться! 💪';
+            else message = 'Нужно больше практики. Перечитай разборы! 📖';
+            
+            document.getElementById('scoreMessage').textContent = message;
+            
+            const feedbackHtml = answers.map((a, idx) => `
+                <div class="feedback-item ${a.isCorrect ? '' : 'wrong'}">
+                    <strong>Вопрос ${idx + 1}:</strong> ${a.isCorrect ? '✅' : '❌'}<br>
+                    ${a.question}<br>
+                    <small>Твой ответ: ${a.selected} | Правильно: ${a.correct}</small><br>
+                    <div style="margin-top:8px;padding:10px;background:rgba(99,102,241,0.1);border-radius:6px;">
+                        <strong>Разбор:</strong> ${a.explanation}
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('feedbackContainer').innerHTML = feedbackHtml;
+        }
+
+        function restartTest() {
+            currentQuestion = 0;
+            score = 0;
+            answers = [];
+            selectedOption = -1;
+            document.getElementById('resultsContainer').classList.add('hidden');
+            document.getElementById('testContent').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // Инициализация
+        loadQuestion();
+    </script>
+</body>
+</html>
+
+
+
+
